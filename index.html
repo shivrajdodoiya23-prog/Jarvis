@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04070d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>JARVIS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="idle">
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="dot"></span><b id="brandName">JARVIS</b></div>
+    <div id="statusText" class="status">STANDBY</div>
+    <div id="netBadge" class="net">ONLINE</div>
+  </header>
+
+  <main>
+    <!-- CHAT -->
+    <section id="view-chat" class="view active">
+      <div class="hero">
+        <button id="coreBtn" class="core" aria-label="Tap to talk to JARVIS">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <span class="ticks"></span><span class="nucleus"></span>
+        </button>
+        <canvas id="wave" width="600" height="60"></canvas>
+      </div>
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <div id="setupBanner" class="banner hidden">
+        No AI key yet. <button class="link" data-goto="settings">Open Settings</button> to add your free API key.
+      </div>
+      <div class="composer">
+        <div class="langrow" id="langRow">
+          <button data-ll="en-IN" class="chip sel">EN</button>
+          <button data-ll="hi-IN" class="chip">हिं</button>
+          <button data-ll="gu-IN" class="chip">ગુ</button>
+          <span id="wakeBadge" class="wake hidden">● Listening for “Jarvis”</span>
+          <button id="stopSpeak" class="chip warn hidden">■ Stop</button>
+        </div>
+        <div class="inputrow">
+          <textarea id="input" rows="1" placeholder="Type or tap the mic…" enterkeyhint="send"></textarea>
+          <button id="micBtn" class="mic" aria-label="Microphone">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z"/></svg>
+          </button>
+          <button id="sendBtn" class="send" aria-label="Send">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANNER -->
+    <section id="view-planner" class="view">
+      <div class="seg" id="plannerSeg">
+        <button data-p="tasks" class="sel">Tasks</button>
+        <button data-p="notes">Notes</button>
+        <button data-p="reminders">Reminders</button>
+      </div>
+      <div id="p-tasks" class="pane">
+        <form class="addrow" id="taskForm"><input id="taskIn" placeholder="Add a task for today…" autocomplete="off"><button class="btn">Add</button></form>
+        <div id="taskList"></div>
+        <button id="clearDone" class="btn ghost small">Clear completed</button>
+      </div>
+      <div id="p-notes" class="pane hidden">
+        <form class="addrow" id="noteForm"><input id="noteIn" placeholder="Write a note…" autocomplete="off"><button class="btn">Save</button></form>
+        <div id="noteList"></div>
+      </div>
+      <div id="p-reminders" class="pane hidden">
+        <form class="addrow stack" id="remForm">
+          <input id="remText" placeholder="Remind me to…" autocomplete="off">
+          <input id="remAt" type="datetime-local">
+          <button class="btn">Set reminder</button>
+        </form>
+        <p class="hint" id="remHint"></p>
+        <div id="remList"></div>
+      </div>
+    </section>
+
+    <!-- YOUTUBE -->
+    <section id="view-youtube" class="view">
+      <h2 class="vh">YouTube Studio</h2>
+      <div class="card form">
+        <label>Channel niche<input id="ytNiche" placeholder="e.g. tech reviews, cooking, fitness"></label>
+        <label>Video topic / idea<input id="ytTopic" placeholder="Leave empty to get ideas"></label>
+        <div class="two">
+          <label>Language<select id="ytLang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option><option value="hinglish">Hinglish</option></select></label>
+          <label>Length<select id="ytLen"><option>60-second Short</option><option>5 minutes</option><option selected>8 minutes</option><option>12 minutes</option><option>20 minutes</option></select></label>
+        </div>
+        <label>Tone<select id="ytTone"><option>engaging and friendly</option><option>funny</option><option>educational</option><option>dramatic</option><option>professional</option></select></label>
+        <div class="btnrow">
+          <button class="btn" data-yt="ideas">💡 Ideas</button>
+          <button class="btn" data-yt="script">📝 Script</button>
+          <button class="btn" data-yt="seo">🏷 Titles + Tags</button>
+          <button class="btn" data-yt="thumbs">🖼 Thumbnails</button>
+          <button class="btn accent" data-yt="package">⚡ Full package</button>
+        </div>
+      </div>
+      <div id="ytOut" class="out"></div>
+      <div id="ytSaved" class="saved"></div>
+    </section>
+
+    <!-- REELS -->
+    <section id="view-reels" class="view">
+      <h2 class="vh">Reel Creator</h2>
+      <div class="card form">
+        <label>Reel topic<input id="rlTopic" placeholder="Leave empty for an idea"></label>
+        <div class="two">
+          <label>Language<select id="rlLang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option><option value="hinglish">Hinglish</option></select></label>
+          <label>Length<select id="rlSec"><option value="15">15 sec</option><option value="30" selected>30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option></select></label>
+        </div>
+        <label>Style<select id="rlStyle"><option>energetic</option><option>calm and cinematic</option><option>funny</option><option>motivational</option><option>educational facts</option></select></label>
+        <button class="btn accent" id="rlGo">🎬 Generate reel plan</button>
+      </div>
+      <div id="rlOut" class="out"></div>
+      <div id="rlTools" class="card form hidden">
+        <h3>Make the video</h3>
+        <p class="hint">Creates a vertical 720×1280 video with animated on-screen text and subtitles, right on your phone. It is silent: add your voice or music in any editor (e.g. CapCut). Optional: pick your own photos as backgrounds.</p>
+        <label>Background photos (optional)<input id="rlImgs" type="file" accept="image/*" multiple></label>
+        <div class="btnrow">
+          <button class="btn" id="rlSrt">⬇ Subtitles (.srt)</button>
+          <button class="btn accent" id="rlMake">▶ Render video</button>
+        </div>
+        <div id="rlProg" class="prog hidden"><div></div></div>
+        <p class="hint" id="rlMsg"></p>
+        <video id="rlVideo" class="hidden" controls playsinline></video>
+        <a id="rlDl" class="btn hidden" download="jarvis-reel.webm">⬇ Download video</a>
+      </div>
+      <div id="rlSaved" class="saved"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view">
+      <h2 class="vh">Settings</h2>
+      <div class="card form">
+        <h3>AI brain</h3>
+        <label>Provider<select id="sProvider"></select></label>
+        <a id="sKeyLink" class="hint" target="_blank" rel="noopener noreferrer"></a>
+        <label>API key <span class="hint">(stays on this phone only)</span>
+          <div class="addrow"><input id="sKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key"><button type="button" class="btn ghost small" id="sShowKey">Show</button></div>
+        </label>
+        <label>Model<input id="sModel" autocomplete="off" autocapitalize="off" spellcheck="false" list="modelList"><datalist id="modelList"></datalist></label>
+        <label id="sBaseWrap">Base URL<input id="sBase" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…/v1"></label>
+        <div class="btnrow">
+          <button class="btn ghost" id="sLoadModels">Load models</button>
+          <button class="btn accent" id="sTest">Test connection</button>
+        </div>
+        <p class="hint" id="sMsg"></p>
+      </div>
+
+      <div class="card form">
+        <h3>You</h3>
+        <label>Your name (optional)<input id="sUser" placeholder="So JARVIS can address you"></label>
+        <label>Assistant name<input id="sName" placeholder="JARVIS"></label>
+      </div>
+
+      <div class="card form">
+        <h3>Voice</h3>
+        <label class="check"><input type="checkbox" id="sSpeak"> Speak replies aloud</label>
+        <label class="check"><input type="checkbox" id="sWake"> “Hey Jarvis” voice activation <span class="hint">(works only while this app is open on screen)</span></label>
+        <label>English voice<select id="sVoiceEn"></select></label>
+        <label>Hindi voice<select id="sVoiceHi"></select></label>
+        <label>Gujarati voice<select id="sVoiceGu"></select></label>
+        <p class="hint" id="voiceHint"></p>
+        <label>Speed <span id="rateVal" class="hint"></span><input type="range" id="sRate" min="0.6" max="1.4" step="0.05"></label>
+        <label>Pitch <span id="pitchVal" class="hint"></span><input type="range" id="sPitch" min="0.5" max="1.5" step="0.05"></label>
+        <button class="btn ghost" id="sTestVoice">🔊 Test voice</button>
+      </div>
+
+      <div class="card form">
+        <h3>Memory <span class="hint">(you control it)</span></h3>
+        <label class="check"><input type="checkbox" id="sMemOn"> Let JARVIS use and add memories</label>
+        <label class="check"><input type="checkbox" id="sSaveChat"> Keep chat history on this phone</label>
+        <div class="addrow"><input id="memIn" placeholder="Add a memory, e.g. I prefer short answers"><button class="btn small" id="memAdd">Add</button></div>
+        <div id="memList"></div>
+      </div>
+
+      <div class="card form">
+        <h3>Your data</h3>
+        <div class="btnrow">
+          <button class="btn ghost" id="exportBtn">⬇ Export backup</button>
+          <label class="btn ghost filebtn">⬆ Import<input type="file" id="importFile" accept="application/json" hidden></label>
+          <button class="btn danger" id="wipeBtn">Erase everything</button>
+        </div>
+        <p class="hint">All data (notes, tasks, memories, key) lives only in this browser on this phone. Erasing the browser’s site data removes it, so export a backup now and then.</p>
+      </div>
+      <p class="hint center">JARVIS v1.0 · runs fully on your device · free tiers have daily limits</p>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button data-view="chat" class="sel"><i>◉</i>JARVIS</button>
+    <button data-view="planner"><i>✓</i>Planner</button>
+    <button data-view="youtube"><i>▶</i>YouTube</button>
+    <button data-view="reels"><i>🎬</i>Reels</button>
+    <button data-view="settings"><i>⚙</i>Settings</button>
+  </nav>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="alertBox" class="alertbox hidden"><div class="alertin"><div class="alerth">⏰ Reminder</div><p id="alertText"></p><button class="btn accent" id="alertOk">Got it</button></div></div>
+
+<script src="lib.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
